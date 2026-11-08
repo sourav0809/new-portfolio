@@ -149,6 +149,25 @@
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent);
   mask-image: linear-gradient(to bottom, black 40%, transparent);
+  animation: cloud-fade-in 2.5s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+}
+
+/* Clouds drift in gently instead of popping in on load. */
+@keyframes cloud-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud-backdrop {
+    animation: none;
+  }
 }
 
 .bg-grid {
