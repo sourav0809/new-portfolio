@@ -146,7 +146,7 @@ export function ProjectCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => play("click")}
-                  className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+                  className="btn btn-secondary h-8 gap-1.5 px-2.5 text-xs"
                 >
                   <LinkIcon type={link.type} />
                   {LINK_LABELS[link.type] ?? link.type}

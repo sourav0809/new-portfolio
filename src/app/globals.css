@@ -77,8 +77,45 @@
   * {
     @apply border-border;
   }
+  /* Slightly smaller base size; everything is rem-based, so text and spacing scale together. */
+  html {
+    font-size: 15px;
+  }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/*
+ * Tactile buttons: a darker edge underneath makes them look raised, and they
+ * sink 2px when pressed. Size (height/padding/text) is set where they're used.
+ */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[transform,box-shadow,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-[2px];
+  }
+
+  .btn-primary {
+    @apply bg-foreground text-background hover:bg-foreground/90;
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.14),
+      0 3px 0 0 hsl(var(--foreground) / 0.35),
+      0 6px 14px -6px hsl(var(--foreground) / 0.35);
+  }
+
+  .btn-primary:active {
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.14),
+      0 1px 0 0 hsl(var(--foreground) / 0.35);
+  }
+
+  .btn-secondary {
+    @apply border border-border bg-card text-foreground hover:bg-secondary;
+    box-shadow: 0 3px 0 0 hsl(var(--border));
+  }
+
+  .btn-secondary:active {
+    box-shadow: 0 1px 0 0 hsl(var(--border));
   }
 }
 
@@ -207,4 +244,10 @@ code[data-line-numbers-max-digits="2"] > [data-line]::before {
 
 code[data-line-numbers-max-digits="3"] > [data-line]::before {
   width: 3rem;
+}
+/* Animated theme toggle: the shaped reveal is driven from JS, so disable the default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

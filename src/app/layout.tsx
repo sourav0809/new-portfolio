@@ -6,18 +6,23 @@ import { DATA } from "@/data/resume";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Metadata, Viewport } from "next";
-import { Inter as FontSans, JetBrains_Mono as FontMono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 
-const fontSans = FontSans({
-  subsets: ["latin"],
+// Geist (OFL), self-hosted: Next 14's Google font list predates it.
+const fontSans = localFont({
+  src: "./fonts/Geist-Variable.woff2",
   variable: "--font-sans",
+  weight: "100 900",
+  display: "swap",
 });
 
-const fontMono = FontMono({
-  subsets: ["latin"],
+const fontMono = localFont({
+  src: "./fonts/GeistMono-Variable.woff2",
   variable: "--font-mono",
+  weight: "100 900",
+  display: "swap",
 });
 
 export const metadata: Metadata = {

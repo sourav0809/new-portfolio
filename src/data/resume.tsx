@@ -9,15 +9,6 @@ export const DATA = {
   locationLink: "",
   description:
     "Software Engineer at Ocean Friends, building AI features for Clinical Documentation.",
-  summary: (
-    <p className="text-base sm:text-lg prose prose-lg max-w-full text-pretty font-sans text-muted-foreground dark:prose-invert mt-2">
-      Since 10th grade, I&lsquo;ve been passionate about web development and
-      coding. What started as an interest gradually turned into a career, and
-      over the years I&lsquo;ve grown as a Software Engineer while working on
-      different products, solving real-world problems, and helping other
-      developers along the way.
-    </p>
-  ),
   avatarUrl: "/me.jpeg",
   skillCategories: [
     {
@@ -53,13 +44,28 @@ export const DATA = {
     {
       category: "Cloud & DevOps",
       skills: [
-        "AWS ( EC2, RDS, Lambda, SQS, S3, API Gateway )",
+        "AWS (EC2, RDS, Lambda, SQS, S3, API Gateway)",
         "CI/CD (GitHub Actions)",
       ],
     },
     {
+      category: "AI",
+      skills: [
+        "Claude Code",
+        "Cursor",
+        "Codex",
+        "Prompt Engineering",
+        "MCP",
+        "LangChain",
+        "Agent SDK",
+        "RAG",
+        "Gemini API",
+        "OpenAI API",
+      ],
+    },
+    {
       category: "Tools & Other",
-      skills: ["Git", "GitHub", "Prompt Engineering", "Googling"],
+      skills: ["Git", "GitHub", "Sentry"],
     },
   ],
   navbar: [{ href: "/", icon: HomeIcon, label: "Home" }],

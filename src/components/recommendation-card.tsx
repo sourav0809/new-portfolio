@@ -30,8 +30,16 @@ export function RecommendationCard({
     .split("\n\n")
     .filter((p) => p.trim().length > 0);
 
-  const previewParagraphs = paragraphs.slice(0, 1);
-  const remainingParagraphs = paragraphs.slice(1);
+  // Preview enough paragraphs to read as a real quote (~160 chars), not just one short line.
+  let previewCount = 1;
+  while (
+    previewCount < paragraphs.length &&
+    paragraphs.slice(0, previewCount).join(" ").length < 160
+  ) {
+    previewCount++;
+  }
+  const previewParagraphs = paragraphs.slice(0, previewCount);
+  const remainingParagraphs = paragraphs.slice(previewCount);
   const hasMore = remainingParagraphs.length > 0;
 
   const toggleExpanded = () => {

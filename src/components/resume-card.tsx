@@ -85,6 +85,8 @@ interface ResumeCardProps {
   href?: string;
   badges?: readonly string[];
   period: string;
+  /** Where the role was based, e.g. "Remote". */
+  location?: string;
   description?: string;
   /** Several roles at the same company, shown under one entry. */
   roles?: readonly { title: string; period: string; description?: string }[];
@@ -118,6 +120,7 @@ export const ResumeCard = ({
   href,
   badges,
   period,
+  location,
   description,
   roles,
   isCurrent,
@@ -181,8 +184,15 @@ export const ResumeCard = ({
                 </span>
               )}
             </h3>
-            <div className="font-mono-label text-sm tabular-nums text-muted-foreground">
-              {period}
+            <div className="flex flex-col sm:items-end">
+              <span className="font-mono-label text-sm tabular-nums text-muted-foreground">
+                {period}
+              </span>
+              {location && (
+                <span className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
+                  {location}
+                </span>
+              )}
             </div>
           </div>
           {subtitle && (

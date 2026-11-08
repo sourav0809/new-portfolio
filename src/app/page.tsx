@@ -1,18 +1,16 @@
 import { HeroSection } from "@/components/hero-section";
+import { Icons } from "@/components/icons";
 import { ProjectCard } from "@/components/project-card";
 import { RecommendationCard } from "@/components/recommendation-card";
 import { ResumeCard } from "@/components/resume-card";
 import { SectionHeading } from "@/components/section-heading";
+import { TechIcon } from "@/components/tech-icon";
 import { Badge } from "@/components/ui/badge";
 import { DATA } from "@/data/resume";
+import { getExperienceYears } from "@/lib/experience";
+import { MailIcon } from "lucide-react";
 
-// Whole years since the first role started (e.g. Mar 2024 → Nov 2026 ≈ 3).
-const EXPERIENCE_YEARS = (() => {
-  const first = new Date(`1 ${DATA.work[DATA.work.length - 1].start}`);
-  const now = new Date();
-  const months = (now.getFullYear() - first.getFullYear()) * 12 + now.getMonth() - first.getMonth();
-  return Math.max(1, Math.round(months / 12));
-})();
+const EXPERIENCE_YEARS = getExperienceYears();
 
 // Consecutive roles at the same company (newest first) render as one entry.
 const WORK = DATA.work.reduce<(typeof DATA.work)[number][][]>((groups, work) => {
@@ -26,14 +24,9 @@ export default function Page() {
   return (
     <>
       <div aria-hidden className="hero-backdrop" />
-      <main className="page-in mx-auto flex min-h-[100dvh] max-w-3xl flex-col gap-20 px-6 py-16 sm:py-24">
+      <main className="page-in mx-auto flex min-h-[100dvh] max-w-3xl flex-col gap-16 px-6 py-12 sm:py-16">
         <section id="hero">
-          <HeroSection />
-        </section>
-
-        <section id="about" className="flex flex-col gap-6">
-          <SectionHeading title="About" />
-          {DATA.summary}
+          <HeroSection years={EXPERIENCE_YEARS} />
         </section>
 
         <section id="skills" className="flex flex-col gap-6">
@@ -47,7 +40,12 @@ export default function Page() {
                   </h3>
                   <div className="flex flex-wrap gap-1.5">
                     {group.skills.map((skill) => (
-                      <Badge key={skill} variant="secondary" className="text-sm px-2.5 py-1">
+                      <Badge
+                        key={skill}
+                        variant="outline"
+                        className="gap-1.5 bg-card px-2.5 py-1 text-sm font-medium"
+                      >
+                        <TechIcon name={skill} />
                         {skill}
                       </Badge>
                     ))}
@@ -87,6 +85,7 @@ export default function Page() {
                     href={latest.href}
                     badges={latest.badges}
                     period={`${earliest.start} - ${latest.end ?? "Present"}`}
+                    location={latest.location}
                     description={isGrouped ? undefined : latest.description}
                     roles={
                       isGrouped
@@ -176,25 +175,32 @@ export default function Page() {
         <section id="contact" className="flex flex-col items-start gap-6 pb-8">
           <SectionHeading title="Get in Touch" className="w-full" />
           <div className="w-full">
-            <div className="rounded-lg border border-border bg-card px-6 py-8 sm:px-10 sm:py-10">
-              <p className="max-w-[520px] text-muted-foreground md:text-lg">
-                Have a question? Send me a message on{" "}
-                <a
-                  className="font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-text"
-                  href="https://www.linkedin.com/in/devsourav"
-                  target="_blank"
-                >
-                  LinkedIn
-                </a>{" "}
-                and I&rsquo;ll reply as soon as possible, or email me directly at{" "}
-                <a
-                  href="mailto:souravpathakatwork@gmail.com"
-                  className="font-semibold text-foreground underline decoration-accent decoration-2 underline-offset-4 hover:text-accent-text"
-                >
-                  souravpathakatwork@gmail.com
-                </a>
-                .
+            <div className="flex flex-col gap-5 rounded-lg border border-border bg-card px-6 py-8 sm:px-10 sm:py-10">
+              <p className="max-w-[560px] text-base leading-relaxed text-muted-foreground md:text-lg">
+                I&rsquo;m always open to a good conversation, whether it&rsquo;s a{" "}
+                <span className="font-medium text-foreground">role</span>, a{" "}
+                <span className="font-medium text-foreground">product idea</span>, or just{" "}
+                <span className="font-medium text-foreground">tech talk</span>. Drop me a message
+                and I&rsquo;ll get back to you.
               </p>
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href={`mailto:${DATA.contact.email}`}
+                  className="btn btn-primary h-10 px-4 text-sm"
+                >
+                  <MailIcon className="size-4" />
+                  Email me
+                </a>
+                <a
+                  href={DATA.contact.social.LinkedIn.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary h-10 px-4 text-sm"
+                >
+                  <Icons.linkedin className="size-4" />
+                  Message on LinkedIn
+                </a>
+              </div>
             </div>
           </div>
         </section>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Dock, DockIcon } from "@/components/magicui/dock";
-import { ModeToggle } from "@/components/mode-toggle";
+import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -14,7 +14,9 @@ import { cn } from "@/lib/utils";
 import { useDesktopMotion } from "@/hooks/use-desktop-motion";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
 import { Volume2, VolumeX } from "lucide-react";
+import { useTheme } from "next-themes";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 function SoundToggle() {
   const isDesktopMotion = useDesktopMotion();
@@ -46,6 +48,40 @@ function SoundToggle() {
       </TooltipTrigger>
       <TooltipContent>
         <p>{enabled ? "Sound on" : "Sound off"}</p>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const { play } = useSoundEffects();
+  // The theme is only known in the browser; render the default icon until mounted
+  // so the server and first client render match (avoids a hydration error).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  return (
+    <Tooltip>
+      {/* span wrapper: the toggler doesn't forward refs, which asChild needs. */}
+      <TooltipTrigger asChild>
+        <span className="inline-flex">
+          <AnimatedThemeToggler
+            variant="square"
+            theme={mounted && resolvedTheme === "dark" ? "dark" : "light"}
+            onThemeChange={(next) => {
+              setTheme(next);
+              play("toggle");
+            }}
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "icon" }),
+              "size-10 [&_svg]:size-4"
+            )}
+          />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>Theme</p>
       </TooltipContent>
     </Tooltip>
   );
@@ -110,14 +146,7 @@ export default function Navbar() {
           <SoundToggle />
         </DockIcon>
         <DockIcon>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <ModeToggle />
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Theme</p>
-            </TooltipContent>
-          </Tooltip>
+          <ThemeToggle />
         </DockIcon>
       </Dock>
     </div>

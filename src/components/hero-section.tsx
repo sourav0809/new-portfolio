@@ -1,10 +1,12 @@
 "use client";
 
+import { AboutText } from "@/components/about-text";
 import { Icons } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
 import { DATA } from "@/data/resume";
-import { Download, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+import { ClockIcon, FileTextIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const SOCIALS = [
   { label: "LinkedIn", href: DATA.contact.social.LinkedIn.url, icon: Icons.linkedin },
@@ -12,54 +14,81 @@ const SOCIALS = [
   { label: "Email", href: `mailto:${DATA.contact.email}`, icon: MailIcon },
 ];
 
-const DETAILS = [
-  { label: "Location", value: DATA.location, icon: MapPinIcon },
-  { label: "Email", value: DATA.contact.email, href: `mailto:${DATA.contact.email}`, icon: MailIcon },
-  { label: "Phone", value: DATA.contact.tel, href: `tel:${DATA.contact.tel.replace(/\s/g, "")}`, icon: PhoneIcon },
-];
+const TIME_ZONE = "Asia/Kolkata";
+const TIME_ZONE_OFFSET_MINUTES = 330; // IST, UTC+5:30 (no daylight saving)
 
-export function HeroSection() {
+/** My local time, plus how far ahead/behind it is of the visitor's clock. */
+function useLocalTime() {
+  const [label, setLabel] = useState<{ time: string; diff: string } | null>(null);
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date();
+      const time = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE });
+      const delta = TIME_ZONE_OFFSET_MINUTES + now.getTimezoneOffset();
+      const hours = Math.floor(Math.abs(delta) / 60);
+      const minutes = Math.abs(delta) % 60;
+      const span = [hours && `${hours}h`, minutes && `${minutes}m`].filter(Boolean).join(" ");
+      setLabel({ time, diff: delta === 0 ? "same time" : `${span} ${delta > 0 ? "ahead" : "behind"}` });
+    };
+    update();
+    const id = setInterval(update, 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  return label;
+}
+
+export function HeroSection({ years }: { years: number }) {
   const { play } = useSoundEffects();
+  const localTime = useLocalTime();
+
+  // Rendered after mount: the visitor's time zone is only known in the browser.
+  const details = [
+    { label: "Location", value: DATA.location, icon: MapPinIcon },
+    {
+      label: "Local time",
+      value: localTime ? (
+        <>
+          {localTime.time} <span className="text-muted-foreground">{"// "}{localTime.diff}</span>
+        </>
+      ) : (
+        "—"
+      ),
+      icon: ClockIcon,
+    },
+    { label: "Email", value: DATA.contact.email, href: `mailto:${DATA.contact.email}`, icon: MailIcon },
+    { label: "Phone", value: DATA.contact.tel, href: `tel:${DATA.contact.tel.replace(/\s/g, "")}`, icon: PhoneIcon },
+  ];
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col-reverse items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-1 flex-col gap-4">
-          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl xl:text-6xl">
-            {DATA.name}
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
+        {/* Photo sits beside the heading to keep the intro compact. */}
+        <div className="flex items-center gap-4 sm:gap-5">
+          <Avatar className="size-16 shrink-0 border sm:size-20">
+            {/* The photo is portrait: fill the circle and keep the face in frame. */}
+            <AvatarImage alt={DATA.name} src={DATA.avatarUrl} className="object-cover object-[50%_12%]" />
+            <AvatarFallback>{DATA.initials}</AvatarFallback>
+          </Avatar>
+          <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl xl:text-5xl">
+            Hi, I&rsquo;m {DATA.name.split(" ")[0]}
           </h1>
-          <p className="max-w-[560px] text-base leading-relaxed text-muted-foreground md:text-lg">
-            Software Engineer at{" "}
-            <a
-              href={DATA.work[0].href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-foreground underline-offset-4 hover:underline"
-            >
-              {DATA.work[0].company}
-            </a>
-            , building <span className="font-semibold text-foreground">AI features</span> for{" "}
-            <span className="font-semibold text-foreground">Clinical Documentation</span>.
-          </p>
         </div>
-        <Avatar className="size-24 shrink-0 border sm:size-32">
-          {/* The photo is portrait: fill the circle and keep the face in frame. */}
-          <AvatarImage alt={DATA.name} src={DATA.avatarUrl} className="object-cover object-[50%_12%]" />
-          <AvatarFallback>{DATA.initials}</AvatarFallback>
-        </Avatar>
+        <AboutText years={years} />
       </div>
 
       <div className="flex items-center justify-between gap-4">
         <a
-          className="flex w-fit items-center gap-2 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+          className="btn btn-primary h-10 px-4 text-sm"
           href={DATA.contact.social.Resume.url}
           target="_blank"
           rel="noopener noreferrer"
           onMouseEnter={() => play("hover")}
           onClick={() => play("click")}
         >
-          <span>Resume</span>
-          <Download size={16} />
+          <FileTextIcon className="size-4" />
+          <span>Resume / CV</span>
         </a>
         <div className="flex gap-2">
           {SOCIALS.map(({ label, href, icon: Icon }) => (
@@ -72,7 +101,7 @@ export function HeroSection() {
               title={label}
               onMouseEnter={() => play("hover")}
               onClick={() => play("click")}
-              className="inline-flex size-10 items-center justify-center rounded-lg border border-border bg-card shadow-sm transition-colors hover:bg-secondary"
+              className="btn btn-secondary size-10"
             >
               <Icon className="size-4" />
             </a>
@@ -80,10 +109,10 @@ export function HeroSection() {
         </div>
       </div>
 
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {DETAILS.map(({ label, value, href, icon: Icon }) => (
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
+        {details.map(({ label, value, href, icon: Icon }) => (
           <div key={label} className="flex min-w-0 items-center gap-3">
-            <dt className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card">
+            <dt className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card">
               <Icon className="size-4 text-muted-foreground" aria-hidden />
               <span className="sr-only">{label}</span>
             </dt>
