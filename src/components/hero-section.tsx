@@ -1,91 +1,104 @@
 "use client";
 
+import { Icons } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useDesktopMotion } from "@/hooks/use-desktop-motion";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
 import { DATA } from "@/data/resume";
-import { gsap } from "gsap";
-import { Download } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { Download, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+
+const SOCIALS = [
+  { label: "LinkedIn", href: DATA.contact.social.LinkedIn.url, icon: Icons.linkedin },
+  { label: "GitHub", href: DATA.contact.social.GitHub.url, icon: Icons.github },
+  { label: "Email", href: `mailto:${DATA.contact.email}`, icon: MailIcon },
+];
+
+const DETAILS = [
+  { label: "Location", value: DATA.location, icon: MapPinIcon },
+  { label: "Email", value: DATA.contact.email, href: `mailto:${DATA.contact.email}`, icon: MailIcon },
+  { label: "Phone", value: DATA.contact.tel, href: `tel:${DATA.contact.tel.replace(/\s/g, "")}`, icon: PhoneIcon },
+];
 
 export function HeroSection() {
-  const isDesktopMotion = useDesktopMotion();
   const { play } = useSoundEffects();
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isDesktopMotion || !rootRef.current) return;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-      tl.set(".hero-reveal", { opacity: 0, y: 24, clipPath: "inset(0 0 100% 0)" })
-        .set(".hero-avatar", { opacity: 0, scale: 0.9 })
-        .to(".hero-name", {
-          opacity: 1,
-          y: 0,
-          clipPath: "inset(0 0 0% 0)",
-          duration: 0.7,
-        })
-        .to(
-          ".hero-desc",
-          { opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)", duration: 0.6 },
-          "-=0.4"
-        )
-        .to(
-          ".hero-cta",
-          { opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)", duration: 0.5 },
-          "-=0.3"
-        )
-        .to(
-          ".hero-avatar",
-          { opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.6)" },
-          "-=0.9"
-        );
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, [isDesktopMotion]);
-
-  const revealClass = isDesktopMotion ? "hero-reveal" : "";
 
   return (
-    <div
-      ref={rootRef}
-      className="flex flex-col-reverse items-start gap-8 lg:flex-row lg:items-center lg:justify-between"
-    >
-      <div className="flex flex-1 flex-col gap-4">
-        <h1
-          className={`hero-name ${revealClass} text-4xl font-semibold tracking-tight text-balance sm:text-5xl xl:text-6xl`}
-        >
-          {DATA.name}
-        </h1>
-        <p
-          className={`hero-desc ${revealClass} max-w-[560px] text-base text-muted-foreground md:text-lg`}
-        >
-          {DATA.description}
-        </p>
-        <a
-          className={`hero-cta ${revealClass} group mt-2 flex w-fit items-center gap-2 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors duration-300 hover:bg-accent hover:text-accent-foreground`}
-          href={DATA.contact.social.Resume.url}
-          target="_blank"
-          onMouseEnter={() => play("hover")}
-          onClick={() => play("click")}
-        >
-          <span>Resume</span>
-          <Download
-            size={16}
-            className="transition-transform duration-300 group-hover:translate-y-0.5"
-          />
-        </a>
-      </div>
-      <div className="hero-avatar shrink-0">
-        <Avatar className="size-24 border-2 border-accent/40 shadow-[0_0_0_6px_hsl(var(--accent)/0.08)] sm:size-32">
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col-reverse items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-col gap-4">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl xl:text-6xl">
+            {DATA.name}
+          </h1>
+          <p className="max-w-[560px] text-base leading-relaxed text-muted-foreground md:text-lg">
+            Software Engineer at{" "}
+            <a
+              href={DATA.work[0].href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-foreground underline-offset-4 hover:underline"
+            >
+              {DATA.work[0].company}
+            </a>
+            , building <span className="font-semibold text-foreground">AI features</span> for{" "}
+            <span className="font-semibold text-foreground">Clinical Documentation</span>.
+          </p>
+        </div>
+        <Avatar className="size-24 shrink-0 border sm:size-32">
           {/* The photo is portrait: fill the circle and keep the face in frame. */}
           <AvatarImage alt={DATA.name} src={DATA.avatarUrl} className="object-cover object-[50%_12%]" />
           <AvatarFallback>{DATA.initials}</AvatarFallback>
         </Avatar>
       </div>
+
+      <div className="flex items-center justify-between gap-4">
+        <a
+          className="flex w-fit items-center gap-2 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+          href={DATA.contact.social.Resume.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onMouseEnter={() => play("hover")}
+          onClick={() => play("click")}
+        >
+          <span>Resume</span>
+          <Download size={16} />
+        </a>
+        <div className="flex gap-2">
+          {SOCIALS.map(({ label, href, icon: Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target={href.startsWith("mailto:") ? undefined : "_blank"}
+              rel="noopener noreferrer"
+              aria-label={label}
+              title={label}
+              onMouseEnter={() => play("hover")}
+              onClick={() => play("click")}
+              className="inline-flex size-10 items-center justify-center rounded-lg border border-border bg-card shadow-sm transition-colors hover:bg-secondary"
+            >
+              <Icon className="size-4" />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {DETAILS.map(({ label, value, href, icon: Icon }) => (
+          <div key={label} className="flex min-w-0 items-center gap-3">
+            <dt className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card">
+              <Icon className="size-4 text-muted-foreground" aria-hidden />
+              <span className="sr-only">{label}</span>
+            </dt>
+            <dd className="truncate font-mono-label text-sm">
+              {href ? (
+                <a href={href} className="transition-colors hover:text-muted-foreground">
+                  {value}
+                </a>
+              ) : (
+                value
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }

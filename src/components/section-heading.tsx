@@ -1,33 +1,22 @@
 import { cn } from "@/lib/utils";
-import type { LucideIcon } from "lucide-react";
 
 interface SectionHeadingProps {
-  index: string;
   title: string;
-  icon: LucideIcon;
   description?: string;
+  /** Shown on the right of the title, e.g. a summary figure. */
+  aside?: React.ReactNode;
   className?: string;
 }
 
-export function SectionHeading({
-  index,
-  title,
-  icon: Icon,
-  description,
-  className,
-}: SectionHeadingProps) {
+export function SectionHeading({ title, description, aside, className }: SectionHeadingProps) {
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
-      <div className="flex items-center gap-3">
-        <span className="font-mono-label text-xs text-accent">{index}</span>
-        <div className="h-px flex-1 bg-border" />
-        <Icon className="size-4 text-muted-foreground" strokeWidth={1.75} />
+    <div className={cn("flex flex-col gap-1.5 border-b border-border pb-3", className)}>
+      <div className="flex items-end justify-between gap-4">
+        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2>
+        {aside}
       </div>
-      <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
       {description && (
-        <p className="max-w-[600px] text-base text-muted-foreground">
-          {description}
-        </p>
+        <p className="max-w-[600px] text-base text-muted-foreground">{description}</p>
       )}
     </div>
   );

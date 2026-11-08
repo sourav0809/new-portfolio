@@ -1,4 +1,3 @@
-import { BootLoader } from "@/components/boot-loader";
 import Navbar from "@/components/navbar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,7 +6,7 @@ import { DATA } from "@/data/resume";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk as FontSans, JetBrains_Mono as FontMono } from "next/font/google";
+import { Inter as FontSans, JetBrains_Mono as FontMono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -116,10 +115,8 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="light">
           <TooltipProvider delayDuration={0}>
             <SoundProvider>
-              <BootLoader>
-                {children}
-                <Navbar />
-              </BootLoader>
+              {children}
+              <Navbar />
               <Analytics />
             </SoundProvider>
           </TooltipProvider>

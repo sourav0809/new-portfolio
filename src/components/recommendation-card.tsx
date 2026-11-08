@@ -2,7 +2,6 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
-import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronUp, Linkedin } from "lucide-react";
 import { useState } from "react";
 
@@ -41,18 +40,7 @@ export function RecommendationCard({
   };
 
   return (
-    <div
-      className="group relative cursor-pointer overflow-hidden rounded-lg border border-border bg-card transition-all duration-300 hover:border-accent/50"
-      onClick={() => hasMore && toggleExpanded()}
-      onMouseEnter={() => play("hover")}
-    >
-      {/* Quote mark accent */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute right-4 top-3 font-mono-label text-4xl leading-none text-accent/10 transition-colors duration-300 group-hover:text-accent/20"
-      >
-        &rdquo;
-      </span>
+    <div className="overflow-hidden rounded-lg border border-border bg-card">
 
       {/* Header: Avatar + Name + Role */}
       <div className="px-5 pt-5 pb-3">
@@ -79,7 +67,6 @@ export function RecommendationCard({
                   rel="noopener noreferrer"
                   className="text-muted-foreground hover:text-accent-text transition-colors flex-shrink-0"
                   aria-label={`${name}'s LinkedIn profile`}
-                  onClick={(e) => e.stopPropagation()}
                 >
                   <Linkedin className="size-3.5" />
                 </a>
@@ -108,45 +95,19 @@ export function RecommendationCard({
             </p>
           ))}
 
-          {/* Expanded paragraphs — animated */}
-          <AnimatePresence initial={false}>
-            {isExpanded && remainingParagraphs.length > 0 && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-                className="overflow-hidden"
-              >
-                <div className="space-y-3">
-                  {remainingParagraphs.map((para, i) => (
-                    <motion.p
-                      key={i}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.25,
-                        delay: i * 0.06,
-                        ease: "easeOut",
-                      }}
-                      className="text-base leading-relaxed text-foreground"
-                    >
-                      {para}
-                    </motion.p>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {isExpanded &&
+            remainingParagraphs.map((para, i) => (
+              <p key={i} className="text-base leading-relaxed text-foreground">
+                {para}
+              </p>
+            ))}
         </div>
 
         {/* Read More / Read Less Button */}
         {hasMore && (
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleExpanded();
-            }}
+            type="button"
+            onClick={toggleExpanded}
             className="mt-3 flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-200 group"
           >
             <span className="underline underline-offset-2 decoration-muted-foreground/30 group-hover:decoration-foreground/60 transition-colors">

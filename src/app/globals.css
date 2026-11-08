@@ -82,8 +82,41 @@
   }
 }
 
+/* First load: the page fades up once instead of showing a loader. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-in {
+  animation: page-in 0.45s ease-out both;
+}
+
 .font-mono-label {
   font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+/* Top-of-page backdrop: faint grid with a soft accent glow, faded out by a mask. */
+.hero-backdrop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 680px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(55% 45% at 50% 0%, hsl(var(--accent) / 0.14), transparent 70%),
+    linear-gradient(to right, hsl(var(--border) / 0.7) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--border) / 0.7) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, black 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, black 35%, transparent 100%);
 }
 
 .bg-grid {

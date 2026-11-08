@@ -48,14 +48,15 @@ function playTone(
 
 export function SoundProvider({ children }: { children: React.ReactNode }) {
   const isDesktopMotion = useDesktopMotion();
-  const [enabled, setEnabled] = useState(true);
+  // Off by default; only on if the visitor turned it on before.
+  const [enabled, setEnabled] = useState(false);
   const [supported, setSupported] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
     setSupported(typeof window !== "undefined" && "AudioContext" in window);
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "false") setEnabled(false);
+    if (stored === "true") setEnabled(true);
   }, []);
 
   const getCtx = useCallback(() => {

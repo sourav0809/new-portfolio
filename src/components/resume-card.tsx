@@ -4,7 +4,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 import { ArrowUpRightIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import React from "react";
@@ -136,12 +135,7 @@ export const ResumeCard = ({
   return (
     <div className="relative flex gap-4 sm:gap-5">
       <div className="flex flex-col items-center">
-        <Avatar
-          className={cn(
-            "size-10 border bg-card sm:size-11",
-            isCurrent && "border-accent ring-2 ring-accent/20"
-          )}
-        >
+        <Avatar className="size-10 border bg-card sm:size-11">
           <AvatarImage src={logoUrl} alt={altText} className="object-contain" />
           <AvatarFallback>{altText[0]}</AvatarFallback>
         </Avatar>
@@ -204,34 +198,25 @@ export const ResumeCard = ({
 
           {hasDetails && (
             <>
-              <motion.div
-                initial={false}
-                animate={{
-                  opacity: isExpanded ? 1 : 0,
-                  height: isExpanded ? "auto" : 0,
-                }}
-                transition={{
-                  duration: 0.5,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="mt-3 flex w-full flex-col gap-y-2.5 overflow-hidden text-sm sm:text-base"
-              >
-                {description && <Bullets description={description} />}
-                {roles?.map((role, index) => (
-                  <div
-                    key={role.title}
-                    className={cn("flex flex-col gap-y-2.5", index > 0 && "mt-3")}
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <span className="font-semibold text-foreground">{role.title}</span>
-                      <span className="font-mono-label text-xs tabular-nums text-muted-foreground">
-                        {role.period}
-                      </span>
+              {isExpanded && (
+                <div className="mt-3 flex w-full flex-col gap-y-2.5 text-sm sm:text-base">
+                  {description && <Bullets description={description} />}
+                  {roles?.map((role, index) => (
+                    <div
+                      key={role.title}
+                      className={cn("flex flex-col gap-y-2.5", index > 0 && "mt-3")}
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <span className="font-semibold text-foreground">{role.title}</span>
+                        <span className="font-mono-label text-xs tabular-nums text-muted-foreground">
+                          {role.period}
+                        </span>
+                      </div>
+                      {role.description && <Bullets description={role.description} />}
                     </div>
-                    {role.description && <Bullets description={role.description} />}
-                  </div>
-                ))}
-              </motion.div>
+                  ))}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={toggleExpanded}

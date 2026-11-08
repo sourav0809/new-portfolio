@@ -8,7 +8,7 @@ export const DATA = {
   location: "West Bengal, India",
   locationLink: "",
   description:
-    "Software Engineer at Ocean Friends, building AI features for clinical documentation.",
+    "Software Engineer at Ocean Friends, building AI features for Clinical Documentation.",
   summary: (
     <p className="text-base sm:text-lg prose prose-lg max-w-full text-pretty font-sans text-muted-foreground dark:prose-invert mt-2">
       Since 10th grade, I&lsquo;ve been passionate about web development and
@@ -184,6 +184,9 @@ export const DATA = {
   projects: [
     {
       title: "TakeMyNote",
+      category: "Private Notebook",
+      gradient: "from-sky-200 to-indigo-300 dark:from-sky-950 dark:to-indigo-900",
+      imageIsLogo: false,
       href: "https://www.takemynote.online",
       dates: "Sep 2026 - Present",
       active: true,
@@ -220,38 +223,10 @@ export const DATA = {
       video: "",
     },
     {
-      title: "OpenChat",
-      href: "https://openchat.itssourav.online/",
-      dates: "Nov 2025 - Dec 2025",
-      active: true,
-      description:
-        "An AI-powered chat application with real-time streaming responses, multi-session conversations, and agent-based tools for weather, stocks, and Formula 1 insights. Includes secure GitHub & Google OAuth, persistent chat history, and a clean, responsive UI.",
-      technologies: [
-        "Next Js",
-        "Next Auth",
-        "Drizzle ORM",
-        "Neon DB",
-        "Vercel Agent SDK",
-        "TailwindCSS",
-        "ShadCN UI",
-      ],
-      links: [
-        {
-          type: "Website",
-          href: "https://openchat.itssourav.online/",
-          icon: <Icons.globe className="size-3" />,
-        },
-        {
-          type: "Source",
-          href: "https://github.com/sourav0809/openchat",
-          icon: <Icons.github className="size-3" />,
-        },
-      ],
-      image: "/openchat.png",
-      video: "",
-    },
-    {
       title: "RedBubble",
+      category: "E-commerce Platform",
+      gradient: "from-amber-100 to-yellow-200 dark:from-amber-950 dark:to-yellow-900",
+      imageIsLogo: false,
       href: "https://redbubble.vercel.app",
       dates: "Aug 2023 - Sep 2023",
       active: true,
@@ -259,11 +234,11 @@ export const DATA = {
         "A full-stack e-commerce website with all essential features: user authentication (login & sign-up), shopping cart management (add/remove items), order placement, address selection via Google Maps, order tracking, order history, downloadable invoices, and secure payments. Intractive admin panel to create products, manage orders, and view sales statistics.",
       technologies: [
         "React",
-        "Node",
+        "Node.js",
         "Express",
         "Sequelize",
         "PostgreSQL",
-        "TailwindCSS",
+        "Tailwind CSS",
         "Material UI",
       ],
       links: [
@@ -282,7 +257,44 @@ export const DATA = {
       video: "",
     },
     {
+      title: "OpenChat",
+      category: "AI Chat Agent",
+      gradient: "from-fuchsia-200 to-violet-300 dark:from-fuchsia-950 dark:to-violet-900",
+      imageIsLogo: true,
+      href: "https://openchat.itssourav.online/",
+      dates: "Nov 2025 - Dec 2025",
+      active: true,
+      description:
+        "An AI-powered chat application with real-time streaming responses, multi-session conversations, and agent-based tools for weather, stocks, and Formula 1 insights. Includes secure GitHub & Google OAuth, persistent chat history, and a clean, responsive UI.",
+      technologies: [
+        "Next.js",
+        "Next Auth",
+        "Drizzle ORM",
+        "Neon DB",
+        "Vercel Agent SDK",
+        "Tailwind CSS",
+        "ShadCN UI",
+      ],
+      links: [
+        {
+          type: "Website",
+          href: "https://openchat.itssourav.online/",
+          icon: <Icons.globe className="size-3" />,
+        },
+        {
+          type: "Source",
+          href: "https://github.com/sourav0809/openchat",
+          icon: <Icons.github className="size-3" />,
+        },
+      ],
+      image: "/openchat.png",
+      video: "",
+    },
+    {
       title: "Trackify",
+      category: "Analytics Dashboard",
+      gradient: "from-cyan-100 to-sky-200 dark:from-cyan-950 dark:to-sky-900",
+      imageIsLogo: false,
       href: "https://trackify.itssourav.online/",
       dates: "June 2025 - July 2025",
       active: true,
@@ -291,7 +303,7 @@ export const DATA = {
       technologies: [
         "Next.js",
         "Tailwind CSS",
-        "ShadCN",
+        "ShadCN UI",
         "Redux Toolkit",
         "Node.js",
         "Express",
@@ -316,6 +328,9 @@ export const DATA = {
     },
     {
       title: "Expencify",
+      category: "Expense Tracker",
+      gradient: "from-emerald-100 to-teal-200 dark:from-emerald-950 dark:to-teal-900",
+      imageIsLogo: false,
       href: "https://expencify.netlify.app/",
       dates: "July 2023 - Aug 2023",
       active: true,
@@ -325,7 +340,7 @@ export const DATA = {
         "React",
         "Redux Toolkit",
         "Firebase",
-        "Tailwind",
+        "Tailwind CSS",
         "Material UI",
       ],
       links: [
@@ -345,6 +360,9 @@ export const DATA = {
     },
     {
       title: "MailMingle",
+      category: "Email Client",
+      gradient: "from-rose-100 to-orange-200 dark:from-rose-950 dark:to-orange-900",
+      imageIsLogo: false,
       href: "https://mailmingle.netlify.app/",
       dates: "May 2023 - June 2023",
       active: true,
@@ -354,7 +372,7 @@ export const DATA = {
         "React",
         "Redux Toolkit",
         "Firebase",
-        "Tailwind",
+        "Tailwind CSS",
         "React Router",
         "Material UI",
       ],

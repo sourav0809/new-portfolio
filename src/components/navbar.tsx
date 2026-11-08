@@ -33,7 +33,7 @@ function SoundToggle() {
           }}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon" }),
-            "size-12"
+            "size-10"
           )}
           aria-label={enabled ? "Mute sound effects" : "Enable sound effects"}
         >
@@ -68,7 +68,7 @@ export default function Navbar() {
                   onClick={() => play("click")}
                   className={cn(
                     buttonVariants({ variant: "ghost", size: "icon" }),
-                    "size-12"
+                    "size-10"
                   )}
                 >
                   <item.icon className="size-4" />
@@ -93,7 +93,7 @@ export default function Navbar() {
                     onClick={() => play("click")}
                     className={cn(
                       buttonVariants({ variant: "ghost", size: "icon" }),
-                      "size-12"
+                      "size-10"
                     )}
                   >
                     <social.icon className="size-4" />
