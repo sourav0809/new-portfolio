@@ -1,3 +1,4 @@
+import heroClouds from "@/assets/hero-clouds.webp";
 import { HeroSection } from "@/components/hero-section";
 import { Icons } from "@/components/icons";
 import { ProjectCard } from "@/components/project-card";
@@ -9,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { DATA } from "@/data/resume";
 import { getExperienceYears } from "@/lib/experience";
 import { MailIcon } from "lucide-react";
+import Image from "next/image";
 
 const EXPERIENCE_YEARS = getExperienceYears();
 
@@ -23,7 +25,18 @@ const WORK = DATA.work.reduce<(typeof DATA.work)[number][][]>((groups, work) => 
 export default function Page() {
   return (
     <>
-      <div aria-hidden className="hero-backdrop" />
+      {/* Soft clouds behind the intro, fading into the page; only a faint texture in dark mode. */}
+      <div aria-hidden className="cloud-backdrop">
+        <Image
+          src={heroClouds}
+          alt=""
+          priority
+          placeholder="blur"
+          sizes="100vw"
+          className="object-cover object-top opacity-60 dark:opacity-[0.07]"
+          fill
+        />
+      </div>
       <main className="page-in mx-auto flex min-h-[100dvh] max-w-3xl flex-col gap-16 px-6 py-12 sm:py-16">
         <section id="hero">
           <HeroSection years={EXPERIENCE_YEARS} />

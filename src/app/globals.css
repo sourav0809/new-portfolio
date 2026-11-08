@@ -139,21 +139,16 @@
   font-family: var(--font-mono), ui-monospace, monospace;
 }
 
-/* Top-of-page backdrop: faint grid with a soft accent glow, faded out by a mask. */
-.hero-backdrop {
+/* Top-of-page backdrop: cloud image that fades into the page at the bottom. */
+.cloud-backdrop {
   position: absolute;
   inset: 0 0 auto 0;
   height: 680px;
   z-index: -1;
   pointer-events: none;
-  background-image:
-    radial-gradient(55% 45% at 50% 0%, hsl(var(--accent) / 0.14), transparent 70%),
-    linear-gradient(to right, hsl(var(--border) / 0.7) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--border) / 0.7) 1px, transparent 1px);
-  background-size: 100% 100%, 48px 48px, 48px 48px;
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, black 35%, transparent 100%);
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, black 35%, transparent 100%);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent);
+  mask-image: linear-gradient(to bottom, black 40%, transparent);
 }
 
 .bg-grid {
