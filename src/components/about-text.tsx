@@ -41,11 +41,8 @@ export function AboutText({ years }: { years: number }) {
         the first prototype all the way to production.
       </p>
       <p>
-        My everyday AI pair programmers: <Tool name="Claude Code" />
-        <span aria-hidden> · </span>
-        <Tool name="Cursor" />
-        <span aria-hidden> · </span>
-        <Tool name="Codex" />
+        <Tool name="Claude Code" /> and <Tool name="Codex" /> handle the heavy lifting. I handle the
+        thinking.
       </p>
     </div>
   );

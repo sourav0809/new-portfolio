@@ -205,6 +205,16 @@ export default function Page() {
           </div>
         </section>
       </main>
+      <footer className="mx-auto max-w-3xl px-6 pb-28 pt-2 text-center">
+        <p className="inline-flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-muted-foreground">
+          Made with
+          <span className="inline-flex items-center gap-1 font-medium text-foreground">
+            <TechIcon name="Claude Code" />
+            Claude Code
+          </span>
+          and way too many &ldquo;make it 10x better&rdquo; prompts.
+        </p>
+      </footer>
     </>
   );
 }
