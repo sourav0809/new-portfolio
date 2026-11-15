@@ -3,6 +3,8 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
+import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
+import { trackEvent } from "@/lib/analytics/mixpanel";
 import { cn } from "@/lib/utils";
 import { ArrowUpRightIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
@@ -132,6 +134,7 @@ export const ResumeCard = ({
 
   const toggleExpanded = () => {
     play(isExpanded ? "collapse" : "expand");
+    trackEvent(ANALYTICS_EVENTS.EXPERIENCE_DETAILS_TOGGLED, { company_name: title, is_expanded: !isExpanded });
     setIsExpanded((prev) => !prev);
   };
 
@@ -155,7 +158,10 @@ export const ResumeCard = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   onMouseEnter={() => play("hover")}
-                  onClick={() => play("click")}
+                  onClick={() => {
+                    play("click");
+                    trackEvent(ANALYTICS_EVENTS.COMPANY_LINK_CLICKED, { company_name: title, link_url: href });
+                  }}
                   className="inline-flex items-center gap-1 hover:text-accent-text transition-colors"
                 >
                   {title}

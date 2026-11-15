@@ -10,6 +10,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { DATA } from "@/data/resume";
+import {
+  ANALYTICS_EVENTS,
+  CLICK_LOCATIONS,
+  CONTACT_CHANNELS,
+  type ContactChannel,
+} from "@/lib/analytics/events";
+import { trackEvent } from "@/lib/analytics/mixpanel";
 import { cn } from "@/lib/utils";
 import { useDesktopMotion } from "@/hooks/use-desktop-motion";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
@@ -17,6 +24,26 @@ import { Volume2, VolumeX } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+
+type SocialName = keyof typeof DATA.contact.social;
+
+/** Navbar social entries that are ways to reach me; "Resume" is tracked as its own event. */
+const SOCIAL_CONTACT_CHANNELS: Partial<Record<SocialName, ContactChannel>> = {
+  GitHub: CONTACT_CHANNELS.GITHUB,
+  LinkedIn: CONTACT_CHANNELS.LINKEDIN,
+  Email: CONTACT_CHANNELS.EMAIL,
+};
+
+function trackSocialClick(socialName: SocialName) {
+  if (socialName === "Resume") {
+    trackEvent(ANALYTICS_EVENTS.RESUME_OPENED, { location: CLICK_LOCATIONS.NAVBAR });
+    return;
+  }
+
+  const channel = SOCIAL_CONTACT_CHANNELS[socialName];
+  if (!channel) return;
+  trackEvent(ANALYTICS_EVENTS.CONTACT_LINK_CLICKED, { channel, location: CLICK_LOCATIONS.NAVBAR });
+}
 
 function SoundToggle() {
   const isDesktopMotion = useDesktopMotion();
@@ -32,6 +59,7 @@ function SoundToggle() {
           onClick={() => {
             toggle();
             setTimeout(() => play("toggle"), 30);
+            trackEvent(ANALYTICS_EVENTS.SOUND_TOGGLED, { is_enabled: !enabled });
           }}
           className={cn(
             buttonVariants({ variant: "ghost", size: "icon" }),
@@ -72,6 +100,7 @@ function ThemeToggle() {
             onThemeChange={(next) => {
               setTheme(next);
               play("toggle");
+              trackEvent(ANALYTICS_EVENTS.THEME_CHANGED, { theme: next });
             }}
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon" }),
@@ -101,7 +130,10 @@ export default function Navbar() {
                 <Link
                   href={item.href}
                   onMouseEnter={() => play("hover")}
-                  onClick={() => play("click")}
+                  onClick={() => {
+                    play("click");
+                    trackEvent(ANALYTICS_EVENTS.NAV_LINK_CLICKED, { label: item.label, link_url: item.href });
+                  }}
                   className={cn(
                     buttonVariants({ variant: "ghost", size: "icon" }),
                     "size-10"
@@ -126,7 +158,10 @@ export default function Navbar() {
                   <Link
                     href={social.url}
                     onMouseEnter={() => play("hover")}
-                    onClick={() => play("click")}
+                    onClick={() => {
+                      play("click");
+                      trackSocialClick(name as SocialName);
+                    }}
                     className={cn(
                       buttonVariants({ variant: "ghost", size: "icon" }),
                       "size-10"

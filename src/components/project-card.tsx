@@ -2,6 +2,8 @@
 
 import { TechIcon } from "@/components/tech-icon";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
+import { ANALYTICS_EVENTS, PROJECT_PREVIEW_LINK_TYPE, toAnalyticsValue } from "@/lib/analytics/events";
+import { trackEvent } from "@/lib/analytics/mixpanel";
 import { cn } from "@/lib/utils";
 import { GlobeIcon } from "lucide-react";
 import Image from "next/image";
@@ -50,6 +52,15 @@ export function ProjectCard({
 }: Props) {
   const { play } = useSoundEffects();
 
+  const handleLinkClick = (linkType: string, linkUrl?: string) => {
+    play("click");
+    trackEvent(ANALYTICS_EVENTS.PROJECT_LINK_CLICKED, {
+      project_title: title,
+      link_type: linkType,
+      ...(linkUrl ? { link_url: linkUrl } : {}),
+    });
+  };
+
   return (
     <article
       className={cn(
@@ -63,7 +74,7 @@ export function ProjectCard({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Open ${title}`}
-        onClick={() => play("click")}
+        onClick={() => handleLinkClick(PROJECT_PREVIEW_LINK_TYPE, href)}
         className={cn("relative block h-44 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br sm:h-48", gradient)}
       >
         {image && imageIsLogo && (
@@ -145,7 +156,7 @@ export function ProjectCard({
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => play("click")}
+                  onClick={() => handleLinkClick(toAnalyticsValue(link.type), link.href)}
                   className="btn btn-secondary h-8 gap-1.5 px-2.5 text-xs"
                 >
                   <LinkIcon type={link.type} />

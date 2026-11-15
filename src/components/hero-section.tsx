@@ -5,13 +5,15 @@ import { Icons } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
 import { DATA } from "@/data/resume";
+import { ANALYTICS_EVENTS, CLICK_LOCATIONS, CONTACT_CHANNELS } from "@/lib/analytics/events";
+import { trackEvent } from "@/lib/analytics/mixpanel";
 import { ClockIcon, FileTextIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const SOCIALS = [
-  { label: "LinkedIn", href: DATA.contact.social.LinkedIn.url, icon: Icons.linkedin },
-  { label: "GitHub", href: DATA.contact.social.GitHub.url, icon: Icons.github },
-  { label: "Email", href: `mailto:${DATA.contact.email}`, icon: MailIcon },
+  { label: "LinkedIn", href: DATA.contact.social.LinkedIn.url, icon: Icons.linkedin, channel: CONTACT_CHANNELS.LINKEDIN },
+  { label: "GitHub", href: DATA.contact.social.GitHub.url, icon: Icons.github, channel: CONTACT_CHANNELS.GITHUB },
+  { label: "Email", href: `mailto:${DATA.contact.email}`, icon: MailIcon, channel: CONTACT_CHANNELS.EMAIL },
 ];
 
 const TIME_ZONE = "Asia/Kolkata";
@@ -57,8 +59,20 @@ export function HeroSection({ years }: { years: number }) {
       ),
       icon: ClockIcon,
     },
-    { label: "Email", value: DATA.contact.email, href: `mailto:${DATA.contact.email}`, icon: MailIcon },
-    { label: "Phone", value: DATA.contact.tel, href: `tel:${DATA.contact.tel.replace(/\s/g, "")}`, icon: PhoneIcon },
+    {
+      label: "Email",
+      value: DATA.contact.email,
+      href: `mailto:${DATA.contact.email}`,
+      icon: MailIcon,
+      channel: CONTACT_CHANNELS.EMAIL,
+    },
+    {
+      label: "Phone",
+      value: DATA.contact.tel,
+      href: `tel:${DATA.contact.tel.replace(/\s/g, "")}`,
+      icon: PhoneIcon,
+      channel: CONTACT_CHANNELS.PHONE,
+    },
   ];
 
   return (
@@ -85,13 +99,16 @@ export function HeroSection({ years }: { years: number }) {
           target="_blank"
           rel="noopener noreferrer"
           onMouseEnter={() => play("hover")}
-          onClick={() => play("click")}
+          onClick={() => {
+            play("click");
+            trackEvent(ANALYTICS_EVENTS.RESUME_OPENED, { location: CLICK_LOCATIONS.HERO });
+          }}
         >
           <FileTextIcon className="size-4" />
           <span>Resume / CV</span>
         </a>
         <div className="flex gap-2">
-          {SOCIALS.map(({ label, href, icon: Icon }) => (
+          {SOCIALS.map(({ label, href, icon: Icon, channel }) => (
             <a
               key={label}
               href={href}
@@ -100,7 +117,10 @@ export function HeroSection({ years }: { years: number }) {
               aria-label={label}
               title={label}
               onMouseEnter={() => play("hover")}
-              onClick={() => play("click")}
+              onClick={() => {
+                play("click");
+                trackEvent(ANALYTICS_EVENTS.CONTACT_LINK_CLICKED, { channel, location: CLICK_LOCATIONS.HERO });
+              }}
               className="btn btn-secondary size-10"
             >
               <Icon className="size-4" />
@@ -110,15 +130,24 @@ export function HeroSection({ years }: { years: number }) {
       </div>
 
       <dl className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
-        {details.map(({ label, value, href, icon: Icon }) => (
+        {details.map(({ label, value, href, icon: Icon, channel }) => (
           <div key={label} className="flex min-w-0 items-center gap-3">
             <dt className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card">
               <Icon className="size-4 text-muted-foreground" aria-hidden />
               <span className="sr-only">{label}</span>
             </dt>
             <dd className="truncate font-mono-label text-sm">
-              {href ? (
-                <a href={href} className="transition-colors hover:text-muted-foreground">
+              {href && channel ? (
+                <a
+                  href={href}
+                  onClick={() =>
+                    trackEvent(ANALYTICS_EVENTS.CONTACT_LINK_CLICKED, {
+                      channel,
+                      location: CLICK_LOCATIONS.HERO_DETAILS,
+                    })
+                  }
+                  className="transition-colors hover:text-muted-foreground"
+                >
                   {value}
                 </a>
               ) : (

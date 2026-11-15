@@ -6,8 +6,10 @@ import { RecommendationCard } from "@/components/recommendation-card";
 import { ResumeCard } from "@/components/resume-card";
 import { SectionHeading } from "@/components/section-heading";
 import { TechIcon } from "@/components/tech-icon";
+import { TrackedLink } from "@/components/tracked-link";
 import { Badge } from "@/components/ui/badge";
 import { DATA } from "@/data/resume";
+import { ANALYTICS_EVENTS, CLICK_LOCATIONS, CONTACT_CHANNELS } from "@/lib/analytics/events";
 import { getExperienceYears } from "@/lib/experience";
 import { MailIcon } from "lucide-react";
 import Image from "next/image";
@@ -197,22 +199,26 @@ export default function Page() {
                 and I&rsquo;ll get back to you.
               </p>
               <div className="flex flex-wrap gap-3">
-                <a
+                <TrackedLink
                   href={`mailto:${DATA.contact.email}`}
+                  eventName={ANALYTICS_EVENTS.CONTACT_LINK_CLICKED}
+                  eventProperties={{ channel: CONTACT_CHANNELS.EMAIL, location: CLICK_LOCATIONS.CONTACT_SECTION }}
                   className="btn btn-primary h-10 px-4 text-sm"
                 >
                   <MailIcon className="size-4" />
                   Email me
-                </a>
-                <a
+                </TrackedLink>
+                <TrackedLink
                   href={DATA.contact.social.LinkedIn.url}
+                  eventName={ANALYTICS_EVENTS.CONTACT_LINK_CLICKED}
+                  eventProperties={{ channel: CONTACT_CHANNELS.LINKEDIN, location: CLICK_LOCATIONS.CONTACT_SECTION }}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-secondary h-10 px-4 text-sm"
                 >
                   <Icons.linkedin className="size-4" />
                   Message on LinkedIn
-                </a>
+                </TrackedLink>
               </div>
             </div>
           </div>

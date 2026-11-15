@@ -2,6 +2,8 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
+import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
+import { trackEvent } from "@/lib/analytics/mixpanel";
 import { ChevronDown, ChevronUp, Linkedin } from "lucide-react";
 import { useState } from "react";
 
@@ -44,6 +46,7 @@ export function RecommendationCard({
 
   const toggleExpanded = () => {
     play(isExpanded ? "collapse" : "expand");
+    trackEvent(ANALYTICS_EVENTS.RECOMMENDATION_TOGGLED, { recommender_name: name, is_expanded: !isExpanded });
     setIsExpanded((prev) => !prev);
   };
 
@@ -73,6 +76,7 @@ export function RecommendationCard({
                   href={linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent(ANALYTICS_EVENTS.RECOMMENDER_PROFILE_CLICKED, { recommender_name: name })}
                   className="text-muted-foreground hover:text-accent-text transition-colors flex-shrink-0"
                   aria-label={`${name}'s LinkedIn profile`}
                 >

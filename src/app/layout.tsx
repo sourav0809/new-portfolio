@@ -1,3 +1,4 @@
+import { AnalyticsProvider } from "@/components/analytics-provider";
 import Navbar from "@/components/navbar";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -123,6 +124,7 @@ export default function RootLayout({
               {children}
               <Navbar />
               <Analytics />
+              <AnalyticsProvider />
             </SoundProvider>
           </TooltipProvider>
         </ThemeProvider>
