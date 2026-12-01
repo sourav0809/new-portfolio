@@ -1,202 +1,239 @@
-import { HackathonCard } from "@/components/hackathon-card";
-import BlurFade from "@/components/magicui/blur-fade";
-import BlurFadeText from "@/components/magicui/blur-fade-text";
+import heroClouds from "@/assets/hero-clouds.webp";
+import { HeroSection } from "@/components/hero-section";
+import { Icons } from "@/components/icons";
 import { ProjectCard } from "@/components/project-card";
+import { RecommendationCard } from "@/components/recommendation-card";
 import { ResumeCard } from "@/components/resume-card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { SectionHeading } from "@/components/section-heading";
+import { TechIcon } from "@/components/tech-icon";
+import { TrackedLink } from "@/components/tracked-link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { DATA } from "@/data/resume";
-import { Download } from "lucide-react";
-import Link from "next/link";
+import { ANALYTICS_EVENTS, CLICK_LOCATIONS, CONTACT_CHANNELS } from "@/lib/analytics/events";
+import { getExperienceYears } from "@/lib/experience";
+import { MailIcon } from "lucide-react";
+import Image from "next/image";
 
-const BLUR_FADE_DELAY = 0.04;
+const EXPERIENCE_YEARS = getExperienceYears();
+
+// Consecutive roles at the same company (newest first) render as one entry.
+const WORK = DATA.work.reduce<(typeof DATA.work)[number][][]>((groups, work) => {
+  const last = groups[groups.length - 1];
+  if (last && last[0].company === work.company) last.push(work);
+  else groups.push([work]);
+  return groups;
+}, []);
 
 export default function Page() {
   return (
-    <main className="flex flex-col min-h-[100dvh] space-y-10">
-      <section id="hero">
-        <div className="mx-auto w-full max-w-2xl space-y-8">
-          <div className="gap-2 flex justify-between">
-            <div className="flex-col flex flex-1 space-y-1.5">
-              <BlurFadeText
-                delay={BLUR_FADE_DELAY}
-                className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none"
-                yOffset={8}
-                text={`Hi, I'm ${DATA.name.split(" ")[0]} 👋`}
-              />
-              <BlurFadeText
-                className="max-w-[600px] md:text-xl"
-                delay={BLUR_FADE_DELAY}
-                text={DATA.description}
-              />
-              <BlurFade delay={BLUR_FADE_DELAY}>
-                <a
-                  className="flex items-center gap-2 mt-2 w-fit text-sm bg-black text-white px-4 py-1.5 dark:bg-white dark:text-black dark:hover:bg-gray-200 rounded-md  transition-all duration-300 ease-in-out"
-                  href={DATA.contact.social.Resume.url}
-                  target="_blank"
-                >
-                  <span>Resume</span>
-                  <Download size={16} />
-                </a>
-              </BlurFade>
-            </div>
-            <BlurFade delay={BLUR_FADE_DELAY}>
-              <Avatar className="size-28 border">
-                <AvatarImage alt={DATA.name} src={DATA.avatarUrl} />
-                <AvatarFallback>{DATA.initials}</AvatarFallback>
-              </Avatar>
-            </BlurFade>
-          </div>
-        </div>
-      </section>
-      <section id="about">
-        <BlurFade delay={BLUR_FADE_DELAY * 3}>
-          <h2 className="text-xl font-bold">🙋‍♂️ About Me</h2>
-        </BlurFade>
-        <BlurFade delay={BLUR_FADE_DELAY * 4}>{DATA.summary}</BlurFade>
-      </section>
-      <section id="skills">
-        <div className="flex min-h-0 flex-col gap-y-3">
-          <BlurFade delay={BLUR_FADE_DELAY * 9}>
-            <h2 className="text-xl font-bold">🛠️ My Skills</h2>
-          </BlurFade>
-          <div className="flex flex-wrap gap-1">
-            {DATA.skills.map((skill, id) => (
-              <BlurFade key={skill} delay={BLUR_FADE_DELAY * 10 + id * 0.05}>
-                <Badge key={skill}>{skill}</Badge>
-              </BlurFade>
+    <>
+      {/* Soft clouds behind the intro, fading into the page; only a faint texture in dark mode. */}
+      <div aria-hidden className="cloud-backdrop">
+        <Image
+          src={heroClouds}
+          alt=""
+          priority
+          placeholder="blur"
+          sizes="100vw"
+          className="object-cover object-top opacity-60 dark:opacity-[0.07]"
+          fill
+        />
+      </div>
+      <main className="page-in mx-auto flex min-h-[100dvh] max-w-3xl flex-col gap-16 px-6 py-12 sm:py-16">
+        <section id="hero">
+          <HeroSection years={EXPERIENCE_YEARS} />
+        </section>
+
+        <section id="skills" className="flex flex-col gap-6">
+          <SectionHeading title="Skills" />
+          <div className="flex flex-col gap-5">
+            {DATA.skillCategories.map((group, groupId) => (
+              <div key={group.category}>
+                <div className="flex flex-col gap-2 sm:flex-row sm:gap-4">
+                  <h3 className="w-full shrink-0 font-mono-label text-xs uppercase tracking-wider text-muted-foreground sm:w-40">
+                    {group.category}
+                  </h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {group.skills.map((skill) => (
+                      <Badge
+                        key={skill}
+                        variant="outline"
+                        className="gap-1.5 bg-card px-2.5 py-1 text-sm font-medium"
+                      >
+                        <TechIcon name={skill} />
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
-        </div>
-      </section>
-      <section id="work">
-        <div className="flex min-h-0 flex-col gap-y-3">
-          <BlurFade delay={BLUR_FADE_DELAY * 5}>
-            <h2 className="text-xl font-bold">💼 Work Experience & Training</h2>
-          </BlurFade>
-          {DATA.work.map((work, id) => (
-            <BlurFade
-              key={work.company}
-              delay={BLUR_FADE_DELAY * 6 + id * 0.05}
-            >
-              <ResumeCard
-                key={work.company}
-                logoUrl={work.logoUrl}
-                altText={work.company}
-                title={work.company}
-                subtitle={work.title}
-                href={work.href}
-                badges={work.badges}
-                period={`${work.start} - ${work.end ?? "Present"}`}
-                description={work.description}
-              />
-            </BlurFade>
-          ))}
-        </div>
-      </section>
+        </section>
 
-      <section id="projects">
-        <div className="space-y-12 w-full py-12">
-          <BlurFade delay={BLUR_FADE_DELAY * 11}>
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <div className="inline-block rounded-lg bg-foreground text-background px-3 py-1 text-sm">
-                  My Projects
+        <section id="work" className="flex flex-col gap-6">
+          <SectionHeading
+            title="Experience"
+            aside={
+              <p className="shrink-0 text-sm text-muted-foreground">
+                Approx.{" "}
+                <span className="text-2xl font-semibold tracking-tight text-foreground">
+                  {EXPERIENCE_YEARS}
+                </span>{" "}
+                {EXPERIENCE_YEARS === 1 ? "year" : "years"}
+              </p>
+            }
+          />
+          <div className="flex flex-col">
+            {WORK.map((roles, id) => {
+              const [latest] = roles;
+              const earliest = roles[roles.length - 1];
+              const isGrouped = roles.length > 1;
+
+              return (
+                <div key={latest.company + latest.title}>
+                  <ResumeCard
+                    logoUrl={latest.logoUrl}
+                    altText={latest.company}
+                    title={latest.company}
+                    subtitle={isGrouped ? undefined : latest.title}
+                    href={latest.href}
+                    badges={latest.badges}
+                    period={`${earliest.start} - ${latest.end ?? "Present"}`}
+                    location={latest.location}
+                    description={isGrouped ? undefined : latest.description}
+                    roles={
+                      isGrouped
+                        ? roles.map((role) => ({
+                            title: role.title,
+                            period: `${role.start} - ${role.end}`,
+                            description: role.description,
+                          }))
+                        : undefined
+                    }
+                    isCurrent={latest.end === "Present"}
+                    isLast={id === WORK.length - 1}
+                  />
                 </div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                  Check out my latest work
-                </h2>
-                <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  I&apos;ve worked on a variety of projects, from simple
-                  websites to complex web applications. Here are a few of my
-                  favorites.
-                </p>
-              </div>
-            </div>
-          </BlurFade>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-[800px] mx-auto">
+              );
+            })}
+          </div>
+        </section>
+
+        <section id="projects" className="flex flex-col gap-6">
+          <SectionHeading
+            title="Projects"
+            description="A few things I've built, from full-stack apps to internal tools."
+          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {DATA.projects.map((project, id) => (
-              <BlurFade
-                key={project.title}
-                delay={BLUR_FADE_DELAY * 12 + id * 0.05}
-              >
+              <div key={project.title} className="h-full">
                 <ProjectCard
                   href={project.href}
-                  key={project.title}
                   title={project.title}
+                  category={project.category}
                   description={project.description}
                   dates={project.dates}
                   tags={project.technologies}
                   image={project.image}
-                  video={project.video}
+                  gradient={project.gradient}
+                  imageIsLogo={project.imageIsLogo}
+                  isLive={project.active}
                   links={project.links}
+                  className="h-full"
                 />
-              </BlurFade>
+              </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="education">
-        <div className="flex min-h-0 flex-col gap-y-3">
-          <BlurFade delay={BLUR_FADE_DELAY * 7}>
-            <h2 className="text-xl font-bold">📚 Education</h2>
-          </BlurFade>
-          {DATA.education.map((education, id) => (
-            <BlurFade
-              key={education.school}
-              delay={BLUR_FADE_DELAY * 8 + id * 0.05}
-            >
-              <ResumeCard
-                key={education.school}
-                href={education.href}
-                logoUrl={education.logoUrl}
-                altText={education.school}
-                title={education.school}
-                subtitle={education.degree}
-                period={`${education.start} - ${education.end}`}
-              />
-            </BlurFade>
-          ))}
-        </div>
-      </section>
-
-      <section id="contact">
-        <div className="grid items-center justify-center gap-4 px-4 text-center md:px-6 w-full py-12">
-          <BlurFade delay={BLUR_FADE_DELAY * 16}>
-            <div className="space-y-3">
-              <div className="inline-block rounded-lg bg-foreground text-background px-3 py-1 text-sm">
-                Contact Me
+        <section id="recommendations" className="flex flex-col gap-6">
+          <SectionHeading
+            title="Recommendations"
+            description="Kind words from the people and teams I've had the privilege to collaborate with."
+          />
+          <div className="flex flex-col gap-4">
+            {DATA.recommendations.map((rec, id) => (
+              <div key={rec.name}>
+                <RecommendationCard
+                  name={rec.name}
+                  role={rec.role}
+                  relationship={rec.relationship}
+                  avatarUrl={rec.avatarUrl}
+                  recommendation={rec.recommendation}
+                  linkedinUrl={rec.linkedinUrl}
+                />
               </div>
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                Get in Touch
-              </h2>
-              <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Have a question? Send me a message on{" "}
-                <a
-                  className="font-bold underline"
-                  href="https://www.linkedin.com/in/devsourav"
-                  target="_blank"
-                >
-                  LinkedIn
-                </a>{" "}
-                and I’ll reply as soon as possible!
-                <br />
-                You can also email me at{" "}
-                <a
-                  href="mailto:devsourav0809@gmail.com"
-                  className="font-semibold underline"
-                >
-                  devsourav0809@gmail.com
-                </a>
-                <br />
-                Looking forward to hearing from you! 😊
+            ))}
+          </div>
+        </section>
+
+        <section id="education" className="flex flex-col gap-6">
+          <SectionHeading title="Education" />
+          <div className="flex flex-col">
+            {DATA.education.map((education, id) => (
+              <div key={education.school}>
+                <ResumeCard
+                  href={education.href}
+                  logoUrl={education.logoUrl}
+                  altText={education.school}
+                  title={education.school}
+                  subtitle={education.degree}
+                  period={`${education.start} - ${education.end}`}
+                  isLast={id === DATA.education.length - 1}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="contact" className="flex flex-col items-start gap-6 pb-8">
+          <SectionHeading title="Get in Touch" className="w-full" />
+          <div className="w-full">
+            <div className="flex flex-col gap-5 rounded-lg border border-border bg-card px-6 py-8 sm:px-10 sm:py-10">
+              <p className="max-w-[560px] text-base leading-relaxed text-muted-foreground md:text-lg">
+                I&rsquo;m always open to a good conversation, whether it&rsquo;s a{" "}
+                <span className="font-medium text-foreground">role</span>, a{" "}
+                <span className="font-medium text-foreground">product idea</span>, or just{" "}
+                <span className="font-medium text-foreground">tech talk</span>. Drop me a message
+                and I&rsquo;ll get back to you.
               </p>
+              <div className="flex flex-wrap gap-3">
+                <TrackedLink
+                  href={`mailto:${DATA.contact.email}`}
+                  eventName={ANALYTICS_EVENTS.CONTACT_LINK_CLICKED}
+                  eventProperties={{ channel: CONTACT_CHANNELS.EMAIL, location: CLICK_LOCATIONS.CONTACT_SECTION }}
+                  className="btn btn-primary h-10 px-4 text-sm"
+                >
+                  <MailIcon className="size-4" />
+                  Email me
+                </TrackedLink>
+                <TrackedLink
+                  href={DATA.contact.social.LinkedIn.url}
+                  eventName={ANALYTICS_EVENTS.CONTACT_LINK_CLICKED}
+                  eventProperties={{ channel: CONTACT_CHANNELS.LINKEDIN, location: CLICK_LOCATIONS.CONTACT_SECTION }}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary h-10 px-4 text-sm"
+                >
+                  <Icons.linkedin className="size-4" />
+                  Message on LinkedIn
+                </TrackedLink>
+              </div>
             </div>
-          </BlurFade>
-        </div>
-      </section>
-    </main>
+          </div>
+        </section>
+      </main>
+      <footer className="mx-auto max-w-3xl px-6 pb-28 pt-2 text-center">
+        <p className="inline-flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-muted-foreground">
+          Made with
+          <span className="inline-flex items-center gap-1 font-medium text-foreground">
+            <TechIcon name="Claude Code" />
+            Claude Code
+          </span>
+          and way too many &ldquo;make it 10x better&rdquo; prompts.
+        </p>
+      </footer>
+    </>
   );
 }
