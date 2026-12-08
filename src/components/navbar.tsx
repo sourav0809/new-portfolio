@@ -1,5 +1,6 @@
 "use client";
 
+import { useCommandMenu } from "@/components/command-menu/command-menu-provider";
 import { Dock, DockIcon } from "@/components/magicui/dock";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { buttonVariants } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { DATA } from "@/data/resume";
 import {
   ANALYTICS_EVENTS,
   CLICK_LOCATIONS,
+  COMMAND_MENU_TRIGGERS,
   CONTACT_CHANNELS,
   type ContactChannel,
 } from "@/lib/analytics/events";
@@ -20,7 +22,7 @@ import { trackEvent } from "@/lib/analytics/mixpanel";
 import { cn } from "@/lib/utils";
 import { useDesktopMotion } from "@/hooks/use-desktop-motion";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
-import { Volume2, VolumeX } from "lucide-react";
+import { CommandIcon, Volume2, VolumeX } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -76,6 +78,34 @@ function SoundToggle() {
       </TooltipTrigger>
       <TooltipContent>
         <p>{enabled ? "Sound on" : "Sound off"}</p>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+function CommandMenuButton() {
+  const { open, shortcutLabel } = useCommandMenu();
+  const { play } = useSoundEffects();
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onMouseEnter={() => play("hover")}
+          onClick={() => open(COMMAND_MENU_TRIGGERS.NAVBAR)}
+          className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "size-10")}
+          aria-label="Open command menu"
+          aria-keyshortcuts="Meta+K Control+K"
+        >
+          <CommandIcon className="size-4" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>
+          Command menu
+          {shortcutLabel && <span className="ml-2 font-mono-label text-muted-foreground">{shortcutLabel}</span>}
+        </p>
       </TooltipContent>
     </Tooltip>
   );
@@ -177,6 +207,9 @@ export default function Navbar() {
             </DockIcon>
           ))}
         <Separator orientation="vertical" className="h-full py-2" />
+        <DockIcon>
+          <CommandMenuButton />
+        </DockIcon>
         <DockIcon>
           <SoundToggle />
         </DockIcon>

@@ -1,5 +1,8 @@
 import { AnalyticsProvider } from "@/components/analytics-provider";
+import { CommandMenuProvider } from "@/components/command-menu/command-menu-provider";
 import Navbar from "@/components/navbar";
+import { SkyProvider } from "@/components/sky/sky-provider";
+import { TabTitleNudge } from "@/components/tab-title-nudge";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SoundProvider } from "@/hooks/use-sound-effects";
@@ -121,8 +124,13 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="light">
           <TooltipProvider delayDuration={0}>
             <SoundProvider>
-              {children}
-              <Navbar />
+              <SkyProvider>
+                <CommandMenuProvider>
+                  {children}
+                  <Navbar />
+                </CommandMenuProvider>
+              </SkyProvider>
+              <TabTitleNudge />
               <Analytics />
               <AnalyticsProvider />
             </SoundProvider>

@@ -170,6 +170,66 @@
   }
 }
 
+/* Clouds drift sideways very slowly, so the sky feels alive without drawing the eye. */
+@keyframes sky-drift {
+  from {
+    transform: translateX(-10px) scale(1.02);
+  }
+  to {
+    transform: translateX(10px) scale(1.02);
+  }
+}
+
+.sky-drift {
+  animation: sky-drift 40s ease-in-out infinite alternate;
+}
+
+@keyframes sky-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.sky-star {
+  animation: sky-twinkle 4s ease-in-out infinite;
+  box-shadow: 0 0 4px hsl(0 0% 100% / 0.6);
+}
+
+/* One shooting star crosses the night sky now and then: 1.2s of travel in a 14s loop. */
+@keyframes sky-shooting-star {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-24deg);
+  }
+  2% {
+    opacity: 1;
+  }
+  8.5% {
+    opacity: 0;
+    transform: translate(-340px, 150px) rotate(-24deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-340px, 150px) rotate(-24deg);
+  }
+}
+
+.sky-shooting-star {
+  position: absolute;
+  top: 12%;
+  right: 18%;
+  width: 90px;
+  height: 1px;
+  background: linear-gradient(to right, hsl(0 0% 100% / 0.9), transparent);
+  border-radius: 9999px;
+  opacity: 0;
+  animation: sky-shooting-star 14s ease-out 5s infinite;
+}
+
 .bg-grid {
   background-image:
     linear-gradient(to right, hsl(var(--border) / 0.5) 1px, transparent 1px),
@@ -264,4 +324,53 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+/*
+ * Project cards: a soft light and a brighter border follow the cursor, and the
+ * card leans slightly towards it. Values come from useSpotlightTilt.
+ */
+.spotlight-card {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transform: perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition:
+    transform 0.3s ease-out,
+    box-shadow 0.3s ease;
+}
+
+.spotlight-card::before,
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.spotlight-card::before {
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(420px circle at var(--spot-x) var(--spot-y), hsl(var(--accent) / 0.08), transparent 45%);
+}
+
+/* Border-only glow: the gradient is masked to a 1px ring around the card. */
+.spotlight-card::after {
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(240px circle at var(--spot-x) var(--spot-y), hsl(var(--accent) / 0.75), transparent 65%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:hover::before,
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
 }

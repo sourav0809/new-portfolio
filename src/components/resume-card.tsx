@@ -2,13 +2,39 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { useDesktopMotion } from "@/hooks/use-desktop-motion";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
 import { ANALYTICS_EVENTS } from "@/lib/analytics/events";
 import { trackEvent } from "@/lib/analytics/mixpanel";
 import { cn } from "@/lib/utils";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { ArrowUpRightIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
-import React from "react";
+import React, { useRef } from "react";
+
+/** The line fills as this stretch of it passes through the middle of the screen. */
+const TIMELINE_SCROLL_OFFSET = ["start 70%", "end 50%"] as const;
+const TIMELINE_SPRING = { stiffness: 140, damping: 30, restDelta: 0.001 };
+
+/** Connector between two entries; it draws itself in the accent colour as you scroll. */
+function TimelineConnector() {
+  const connectorRef = useRef<HTMLDivElement>(null);
+  const isMotionEnabled = useDesktopMotion() === true;
+  const { scrollYProgress } = useScroll({ target: connectorRef, offset: [...TIMELINE_SCROLL_OFFSET] });
+  const fill = useSpring(scrollYProgress, TIMELINE_SPRING);
+
+  return (
+    <div ref={connectorRef} className="relative mt-2 w-px flex-1 bg-border">
+      {isMotionEnabled && (
+        <motion.div
+          aria-hidden
+          style={{ scaleY: fill }}
+          className="absolute inset-0 origin-top bg-gradient-to-b from-accent to-accent/30"
+        />
+      )}
+    </div>
+  );
+}
 
 const boldify = (text: string) => {
   const keywords = [
@@ -141,11 +167,19 @@ export const ResumeCard = ({
   return (
     <div className="relative flex gap-4 sm:gap-5">
       <div className="flex flex-col items-center">
-        <Avatar className="size-10 border bg-card sm:size-11">
-          <AvatarImage src={logoUrl} alt={altText} className="object-contain" />
-          <AvatarFallback>{altText[0]}</AvatarFallback>
-        </Avatar>
-        {!isLast && <div className="mt-2 w-px flex-1 bg-border" />}
+        <div className="relative">
+          {isCurrent && (
+            <span
+              aria-hidden
+              className="absolute -inset-1 animate-ping rounded-full border border-accent/50 [animation-duration:2.4s] motion-reduce:hidden"
+            />
+          )}
+          <Avatar className={cn("relative size-10 border bg-card sm:size-11", isCurrent && "ring-2 ring-accent/40 ring-offset-2 ring-offset-background")}>
+            <AvatarImage src={logoUrl} alt={altText} className="object-contain" />
+            <AvatarFallback>{altText[0]}</AvatarFallback>
+          </Avatar>
+        </div>
+        {!isLast && <TimelineConnector />}
       </div>
 
       <div className="flex-1 pb-8">

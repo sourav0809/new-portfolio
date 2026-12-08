@@ -1,12 +1,14 @@
 "use client";
 
 import { AboutText } from "@/components/about-text";
+import { SkyStatus } from "@/components/sky/sky-status";
 import { Icons } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
 import { DATA } from "@/data/resume";
 import { ANALYTICS_EVENTS, CLICK_LOCATIONS, CONTACT_CHANNELS } from "@/lib/analytics/events";
 import { trackEvent } from "@/lib/analytics/mixpanel";
+import { HOME_TIME_ZONE } from "@/lib/sky";
 import { ClockIcon, FileTextIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -16,7 +18,6 @@ const SOCIALS = [
   { label: "Email", href: `mailto:${DATA.contact.email}`, icon: MailIcon, channel: CONTACT_CHANNELS.EMAIL },
 ];
 
-const TIME_ZONE = "Asia/Kolkata";
 const TIME_ZONE_OFFSET_MINUTES = 330; // IST, UTC+5:30 (no daylight saving)
 
 /** My local time, plus how far ahead/behind it is of the visitor's clock. */
@@ -26,7 +27,7 @@ function useLocalTime() {
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      const time = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE });
+      const time = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: HOME_TIME_ZONE });
       const delta = TIME_ZONE_OFFSET_MINUTES + now.getTimezoneOffset();
       const hours = Math.floor(Math.abs(delta) / 60);
       const minutes = Math.abs(delta) % 60;
@@ -78,6 +79,7 @@ export function HeroSection({ years }: { years: number }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-5">
+        <SkyStatus />
         {/* Photo sits beside the heading to keep the intro compact. */}
         <div className="flex items-center gap-4 sm:gap-5">
           <Avatar className="size-16 shrink-0 border sm:size-20">

@@ -2,6 +2,7 @@
 
 import { TechIcon } from "@/components/tech-icon";
 import { useSoundEffects } from "@/hooks/use-sound-effects";
+import { useSpotlightTilt } from "@/hooks/use-spotlight-tilt";
 import { ANALYTICS_EVENTS, PROJECT_PREVIEW_LINK_TYPE, toAnalyticsValue } from "@/lib/analytics/events";
 import { trackEvent } from "@/lib/analytics/mixpanel";
 import { cn } from "@/lib/utils";
@@ -51,6 +52,7 @@ export function ProjectCard({
   className,
 }: Props) {
   const { play } = useSoundEffects();
+  const { elementRef, onPointerMove, onPointerLeave } = useSpotlightTilt<HTMLElement>();
 
   const handleLinkClick = (linkType: string, linkUrl?: string) => {
     play("click");
@@ -63,11 +65,14 @@ export function ProjectCard({
 
   return (
     <article
+      ref={elementRef}
       className={cn(
-        "group flex h-full flex-col rounded-3xl border border-border bg-card p-2.5 transition-shadow duration-300 hover:shadow-lg hover:shadow-black/5",
+        "spotlight-card group relative flex h-full flex-col rounded-3xl border border-border bg-card p-2.5 hover:shadow-lg hover:shadow-black/5",
         className
       )}
       onMouseEnter={() => play("hover")}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
     >
       <a
         href={href || "#"}
@@ -102,7 +107,7 @@ export function ProjectCard({
                 alt={title}
                 fill
                 sizes="(min-width: 640px) 360px, 90vw"
-                className="object-cover object-left-top"
+                className="object-cover object-left-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               />
             </div>
           </div>
