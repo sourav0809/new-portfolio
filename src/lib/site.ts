@@ -1,5 +1,8 @@
 import { DATA } from "@/data/resume";
 
+/** The bare domain, e.g. "sourav.pro", for places that show the address as text. */
+export const SITE_HOST = new URL(DATA.url).host;
+
 /**
  * What link previews and search results say. Deliberately general: no
  * employer and no single project.

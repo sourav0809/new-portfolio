@@ -4,7 +4,7 @@ import { HomeIcon, NotebookIcon } from "lucide-react";
 export const DATA = {
   name: "Sourav Pathak",
   initials: "SP",
-  url: "https://www.itssourav.online",
+  url: "https://sourav.pro",
   location: "West Bengal, India",
   locationLink: "",
   description:
@@ -267,7 +267,7 @@ export const DATA = {
       category: "AI Chat Agent",
       gradient: "from-fuchsia-200 to-violet-300 dark:from-fuchsia-950 dark:to-violet-900",
       imageIsLogo: true,
-      href: "https://openchat.itssourav.online/",
+      href: "https://openchat.sourav.pro/",
       dates: "Nov 2025 - Dec 2025",
       active: true,
       description:
@@ -284,7 +284,7 @@ export const DATA = {
       links: [
         {
           type: "Website",
-          href: "https://openchat.itssourav.online/",
+          href: "https://openchat.sourav.pro/",
           icon: <Icons.globe className="size-3" />,
         },
         {
@@ -301,7 +301,7 @@ export const DATA = {
       category: "Analytics Dashboard",
       gradient: "from-cyan-100 to-sky-200 dark:from-cyan-950 dark:to-sky-900",
       imageIsLogo: false,
-      href: "https://trackify.itssourav.online/",
+      href: "https://trackify.sourav.pro/",
       dates: "June 2025 - July 2025",
       active: true,
       description:
@@ -320,7 +320,7 @@ export const DATA = {
       links: [
         {
           type: "Website",
-          href: "https://trackify.itssourav.online/",
+          href: "https://trackify.sourav.pro/",
           icon: <Icons.globe className="size-3" />,
         },
         {
